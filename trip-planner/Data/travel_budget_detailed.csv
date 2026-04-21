@@ -1,0 +1,32 @@
+Trip,Expense Type,Amount
+Yellowstone,Flights,743.94
+Yellowstone,Airbnb,1118.0
+Yellowstone,Car,504.0
+Yellowstone,Food,372.15
+Yellowstone,Gas + Parking,227.54
+Yellowstone,Shopping,186.75
+Yellowstone,Annual Pass,80.0
+Yellowstone,Total,3232.38
+Oregon Trip,Airbnb,1601.02
+Oregon Trip,Gas,200.0
+Oregon Trip,Grocery,558.48
+Oregon Trip,Restaurants,1097.41
+Oregon Trip,Parking,31.95
+Oregon Trip,Activities,439.63
+Oregon Trip,Total,3928.49
+Hawaii,Airbnb,2057.24
+Hawaii,Gas,161.99
+Hawaii,Grocery,269.17
+Hawaii,Restaurants,711.73
+Hawaii,Parking,289.95
+Hawaii,Activities,309.02
+Hawaii,Car Rental,866.0
+Hawaii,Misc,118.29
+Hawaii,Total,4783.39
+Sedona,Airbnb,0.0
+Sedona,Gas,0.0
+Sedona,Grocery,0.0
+Sedona,Restaurants,0.0
+Sedona,Parking,0.0
+Sedona,Misc,0.0
+Sedona,Total,0.0
