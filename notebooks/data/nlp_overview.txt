@@ -1,0 +1,7 @@
+Natural Language Processing Overview
+
+NLP is a field of AI focused on the interaction between computers and human language.
+Key tasks include tokenization, named entity recognition, sentiment analysis, and translation.
+
+Transformer models like BERT and GPT have revolutionized NLP since 2017.
+These models use attention mechanisms to understand context across long sequences of text.

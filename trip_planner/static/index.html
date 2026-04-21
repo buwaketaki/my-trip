@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trip Planner AI</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:       #4f46e5;
+      --primary-light: #eef2ff;
+      --bg:            #f1f5f9;
+      --card-bg:       #ffffff;
+      --text:          #1e293b;
+      --muted:         #64748b;
+      --border:        #e2e8f0;
+      --shadow:        0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────────────── */
+    header {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: var(--shadow);
+    }
+    .logo {
+      display: flex; align-items: center; gap: .5rem;
+      font-weight: 700; font-size: 1.05rem; color: var(--primary);
+    }
+    .logo-icon { font-size: 1.35rem; }
+    .new-chat-btn {
+      padding: .35rem .8rem;
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      background: white; cursor: pointer;
+      font-size: .82rem; color: var(--muted);
+      transition: all .15s;
+    }
+    .new-chat-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* ── Chat area ──────────────────────────────────────────────────────── */
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* ── Welcome screen ─────────────────────────────────────────────────── */
+    #welcome {
+      margin: auto;
+      text-align: center;
+      max-width: 480px;
+    }
+    #welcome h2 { font-size: 1.45rem; margin-bottom: .4rem; }
+    #welcome p  { color: var(--muted); margin-bottom: 1.5rem; font-size: .92rem; }
+    .suggestions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .7rem;
+    }
+    .sug {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+      padding: .85rem;
+      cursor: pointer;
+      text-align: left;
+      font-size: .84rem;
+      color: var(--text);
+      transition: all .15s;
+      box-shadow: var(--shadow);
+    }
+    .sug:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+    .sug .icon { font-size: 1.15rem; display: block; margin-bottom: .25rem; }
+
+    /* ── Messages ───────────────────────────────────────────────────────── */
+    .row { display: flex; gap: .7rem; }
+    .row.user { flex-direction: row-reverse; }
+
+    /* User bubble */
+    .bubble {
+      max-width: 68%;
+      padding: .7rem 1rem;
+      border-radius: 1rem;
+      border-bottom-right-radius: .25rem;
+      background: var(--primary);
+      color: white;
+      font-size: .9rem;
+      line-height: 1.55;
+      box-shadow: var(--shadow);
+    }
+
+    /* Agent card */
+    .agent-card {
+      max-width: 78%;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      border-top-left-radius: .25rem;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .agent-header {
+      padding: .35rem .85rem;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    .agent-body {
+      padding: .75rem .9rem;
+      font-size: .9rem;
+      line-height: 1.65;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    /* Typing indicator */
+    .typing {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .6rem .9rem;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      border-top-left-radius: .25rem;
+      box-shadow: var(--shadow);
+    }
+    .typing-label { font-size: .8rem; color: var(--muted); }
+    .dots { display: flex; gap: 3px; }
+    .dot {
+      width: 6px; height: 6px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: bounce 1.1s infinite;
+    }
+    .dot:nth-child(2) { animation-delay: .18s; }
+    .dot:nth-child(3) { animation-delay: .36s; }
+    @keyframes bounce {
+      0%,60%,100% { transform: translateY(0); }
+      30%          { transform: translateY(-5px); }
+    }
+
+    /* ── Budget confirmation (interrupt) card ───────────────────────────── */
+    .interrupt-card {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 1rem;
+      padding: 1.2rem;
+      box-shadow: var(--shadow);
+    }
+    .interrupt-title {
+      display: flex; align-items: center; gap: .45rem;
+      font-weight: 700; color: #92400e;
+      font-size: .88rem; margin-bottom: .7rem;
+    }
+    .interrupt-msg {
+      font-size: .88rem; line-height: 1.65;
+      color: var(--text); white-space: pre-wrap;
+      margin-bottom: 1rem;
+    }
+    .interrupt-row { display: flex; gap: .5rem; }
+    .interrupt-input {
+      flex: 1;
+      padding: .5rem .85rem;
+      border: 1px solid #f59e0b;
+      border-radius: .5rem;
+      font-size: .9rem;
+      font-family: inherit;
+      background: white;
+      outline: none;
+    }
+    .interrupt-input:focus { border-color: #d97706; box-shadow: 0 0 0 2px #fde68a; }
+    .btn-confirm {
+      padding: .5rem 1.1rem;
+      background: #f59e0b; color: white;
+      border: none; border-radius: .5rem;
+      font-size: .88rem; font-weight: 700;
+      cursor: pointer; transition: background .15s;
+    }
+    .btn-confirm:hover { background: #d97706; }
+
+    /* ── Input bar ──────────────────────────────────────────────────────── */
+    #input-bar {
+      background: white;
+      border-top: 1px solid var(--border);
+      padding: .9rem 1.5rem;
+      flex-shrink: 0;
+    }
+    .input-row {
+      display: flex; gap: .65rem; align-items: flex-end;
+      max-width: 780px; margin: 0 auto;
+    }
+    #user-input {
+      flex: 1;
+      padding: .7rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+      font-size: .92rem;
+      font-family: inherit;
+      resize: none;
+      min-height: 42px; max-height: 120px;
+      line-height: 1.45;
+      outline: none;
+      transition: border .15s, box-shadow .15s;
+    }
+    #user-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    #user-input:disabled { background: var(--bg); }
+    #send-btn {
+      width: 42px; height: 42px;
+      background: var(--primary); color: white;
+      border: none; border-radius: .75rem;
+      cursor: pointer; font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: background .15s;
+    }
+    #send-btn:hover:not(:disabled) { background: #4338ca; }
+    #send-btn:disabled { background: #a5b4fc; cursor: not-allowed; }
+
+    /* ── Animations ─────────────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .row, .interrupt-card { animation: fadeUp .2s ease; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-icon">✈️</span>
+    <span>Trip Planner AI</span>
+  </div>
+  <button class="new-chat-btn" onclick="clearChat()">+ New chat</button>
+</header>
+
+<div id="chat">
+  <div id="welcome">
+    <h2>Plan your next adventure ✈️</h2>
+    <p>I'll search your past trips and the web to build the perfect plan.</p>
+    <div class="suggestions">
+      <div class="sug" onclick="sendSuggestion(this.dataset.q)"
+           data-q="Plan a 5-day mid-range trip to Hawaii for me.">
+        <span class="icon">🌺</span>Plan a Hawaii trip
+      </div>
+      <div class="sug" onclick="sendSuggestion(this.dataset.q)"
+           data-q="What did I spend on my last Yellowstone trip?">
+        <span class="icon">🏕️</span>My Yellowstone budget
+      </div>
+      <div class="sug" onclick="sendSuggestion(this.dataset.q)"
+           data-q="Plan a 3-day budget trip to Chicago.">
+        <span class="icon">🌆</span>Chicago weekend trip
+      </div>
+      <div class="sug" onclick="sendSuggestion(this.dataset.q)"
+           data-q="Best time to visit Sedona and what should I pack?">
+        <span class="icon">🏜️</span>Sedona travel tips
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="input-bar">
+  <div class="input-row">
+    <textarea id="user-input" rows="1"
+              placeholder="Ask about your next trip…"
+              onkeydown="handleKey(event)"
+              oninput="autoResize(this)"></textarea>
+    <button id="send-btn" onclick="sendMessage()" title="Send">&#10148;</button>
+  </div>
+</div>
+
+<script>
+  // ── Agent display config ──────────────────────────────────────────────────
+  const AGENT_COLOR = {
+    supervisor:          { bg: '#f1f5f9', fg: '#475569' },
+    rag_agent:           { bg: '#dbeafe', fg: '#1d4ed8' },
+    research_agent:      { bg: '#dcfce7', fg: '#15803d' },
+    budget_confirmation: { bg: '#fef3c7', fg: '#b45309' },
+    budget_agent:        { bg: '#ede9fe', fg: '#6d28d9' },
+    writer_agent:        { bg: '#cffafe', fg: '#0e7490' },
+  };
+  const AGENT_LABEL = {
+    supervisor:          'Supervisor',
+    rag_agent:           'Personal Travel Docs',
+    research_agent:      'Research',
+    budget_confirmation: 'Budget Confirmation',
+    budget_agent:        'Budget Analyst',
+    writer_agent:        'Travel Writer',
+  };
+
+  // ── State ─────────────────────────────────────────────────────────────────
+  let currentThreadId = null;
+  let typingEl        = null;
+  let isStreaming     = false;
+
+  const chat      = document.getElementById('chat');
+  const welcome   = document.getElementById('welcome');
+  const inputEl   = document.getElementById('user-input');
+  const sendBtn   = document.getElementById('send-btn');
+
+  // ── Utilities ─────────────────────────────────────────────────────────────
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const scrollBottom = () => { chat.scrollTop = chat.scrollHeight; };
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  }
+
+  function setStreaming(val) {
+    isStreaming     = val;
+    sendBtn.disabled  = val;
+    inputEl.disabled  = val;
+  }
+
+  // ── DOM helpers ───────────────────────────────────────────────────────────
+  function hideWelcome() {
+    if (welcome.parentNode) welcome.remove();
+  }
+
+  function addUserMessage(text) {
+    hideWelcome();
+    const row = document.createElement('div');
+    row.className = 'row user';
+    row.innerHTML = `<div class="bubble">${esc(text)}</div>`;
+    chat.appendChild(row);
+    scrollBottom();
+  }
+
+  function showTyping(agentName) {
+    removeTyping();
+    if (agentName === 'supervisor') return;   // don't show typing for supervisor
+    const label = AGENT_LABEL[agentName] || agentName;
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `
+      <div class="typing">
+        <span class="typing-label">${esc(label)} is thinking</span>
+        <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      </div>`;
+    typingEl = row;
+    chat.appendChild(row);
+    scrollBottom();
+  }
+
+  function removeTyping() {
+    if (typingEl) { typingEl.remove(); typingEl = null; }
+  }
+
+  function addAgentMessage(agentName, content) {
+    removeTyping();
+    if (agentName === 'supervisor') return;   // supervisor is internal; don't render
+    const c = AGENT_COLOR[agentName] || { bg: '#f1f5f9', fg: '#475569' };
+    const label = AGENT_LABEL[agentName] || agentName;
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `
+      <div class="agent-card">
+        <div class="agent-header" style="background:${c.bg};color:${c.fg}">${esc(label)}</div>
+        <div class="agent-body">${esc(content)}</div>
+      </div>`;
+    chat.appendChild(row);
+    scrollBottom();
+  }
+
+  function showInterrupt(message, threadId) {
+    removeTyping();
+    const card = document.createElement('div');
+    card.className = 'interrupt-card';
+    card.id = 'interrupt-card';
+    card.innerHTML = `
+      <div class="interrupt-title">⚠️ Budget Confirmation Required</div>
+      <div class="interrupt-msg">${esc(message)}</div>
+      <div class="interrupt-row">
+        <input id="interrupt-input" class="interrupt-input"
+               placeholder='Type "yes" to confirm, or enter your budget…'
+               onkeydown="if(event.key==='Enter') submitInterrupt('${esc(threadId)}')">
+        <button class="btn-confirm" onclick="submitInterrupt('${esc(threadId)}')">Confirm</button>
+      </div>`;
+    chat.appendChild(card);
+    scrollBottom();
+    document.getElementById('interrupt-input').focus();
+  }
+
+  function removeInterruptCard() {
+    document.getElementById('interrupt-card')?.remove();
+  }
+
+  // ── Interrupt resume ──────────────────────────────────────────────────────
+  async function submitInterrupt(threadId) {
+    const inp = document.getElementById('interrupt-input');
+    const reply = inp?.value?.trim();
+    if (!reply) return;
+
+    removeInterruptCard();
+    addUserMessage(reply);
+    setStreaming(true);
+
+    await streamFrom(`/api/chat/${threadId}/reply`, { reply });
+    setStreaming(false);
+  }
+
+  // ── Send message ──────────────────────────────────────────────────────────
+  async function sendSuggestion(query) {
+    inputEl.value = query;
+    await sendMessage();
+  }
+
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text || isStreaming) return;
+
+    inputEl.value = '';
+    inputEl.style.height = 'auto';
+    addUserMessage(text);
+    setStreaming(true);
+
+    await streamFrom('/api/chat', { message: text, thread_id: currentThreadId });
+    setStreaming(false);
+  }
+
+  // ── Core streaming logic ──────────────────────────────────────────────────
+  async function streamFrom(url, body) {
+    try {
+      const res = await fetch(url, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(body),
+      });
+
+      if (!res.ok) {
+        addAgentMessage('writer_agent', 'Something went wrong. Please try again.');
+        return;
+      }
+
+      // Capture thread_id from header (present on first POST /api/chat)
+      const tid = res.headers.get('X-Thread-Id');
+      if (tid) currentThreadId = tid;
+
+      const reader  = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer    = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();          // keep incomplete last line
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          try {
+            handleEvent(JSON.parse(line.slice(6)));
+          } catch { /* malformed chunk — skip */ }
+        }
+      }
+    } catch {
+      removeTyping();
+      addAgentMessage('writer_agent', 'Connection error. Please try again.');
+    }
+  }
+
+  // ── Event dispatcher ──────────────────────────────────────────────────────
+  function handleEvent(ev) {
+    switch (ev.type) {
+      case 'agent_start':
+        showTyping(ev.agent);
+        break;
+      case 'agent_message':
+        addAgentMessage(ev.agent, ev.content);
+        break;
+      case 'interrupt':
+        showInterrupt(ev.message, ev.thread_id || currentThreadId);
+        break;
+      case 'done':
+        removeTyping();
+        break;
+    }
+  }
+
+  // ── Clear chat ────────────────────────────────────────────────────────────
+  function clearChat() {
+    currentThreadId = null;
+    chat.innerHTML  = '';
+    chat.appendChild(welcome);
+  }
+
+  inputEl.focus();
+</script>
+</body>
+</html>

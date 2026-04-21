@@ -1,0 +1,113 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, .55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 100;
+  animation: fadeIn .2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  background: white;
+  border-radius: var(--radius);
+  padding: 2rem;
+  max-width: 520px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,.2);
+  animation: slideUp .25s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(16px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.icon {
+  font-size: 2.25rem;
+  margin-bottom: .75rem;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: .5rem;
+}
+
+.header {
+  font-size: .92rem;
+  color: var(--muted);
+  margin-bottom: 1rem;
+  line-height: 1.55;
+}
+
+/* ── Past spending block ───────────────────────────────────────────────────── */
+.history {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: .625rem;
+  padding: .9rem 1rem;
+  margin-bottom: 1.1rem;
+}
+.historyLabel {
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+  margin-bottom: .5rem;
+}
+.historyBody {
+  font-size: .82rem;
+  color: var(--text);
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-family: inherit;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.prompt {
+  font-size: .88rem;
+  color: var(--text);
+  margin-bottom: 1rem;
+  line-height: 1.55;
+}
+
+/* ── Input row ─────────────────────────────────────────────────────────────── */
+.inputRow {
+  display: flex;
+  gap: .5rem;
+}
+.input {
+  flex: 1;
+  padding: .65rem .9rem;
+  border: 1.5px solid var(--border);
+  border-radius: .5rem;
+  font-size: .92rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #bae6fd;
+}
+.btn {
+  padding: .65rem 1.25rem;
+  background: linear-gradient(135deg, #0369a1, #6366f1);
+  color: white;
+  border: none;
+  border-radius: .5rem;
+  font-size: .9rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity .15s;
+}
+.btn:hover { opacity: .9; }

@@ -1,0 +1,15 @@
+langchain
+langchain-core
+langchain-community
+pypdf
+pymupdf
+sentence-transformers
+faiss-cpu
+chromadb
+langchain-groq
+python-dotenv
+langchain-openai
+langchain-google-genai
+langgraph
+tavily-python
+langchain-tavily

@@ -1,0 +1,7 @@
+Vector Databases
+
+Vector databases store and retrieve high-dimensional embeddings efficiently.
+They are a core component of RAG pipelines and semantic search applications.
+
+Popular vector databases include Pinecone, Weaviate, Chroma, and FAISS.
+Similarity search is typically performed using cosine similarity or dot product.

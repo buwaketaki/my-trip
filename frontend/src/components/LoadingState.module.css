@@ -1,0 +1,96 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: var(--bg);
+}
+
+.card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 2.5rem 2rem;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #e0f2fe;
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin .85s linear infinite;
+  margin: 0 auto 1.5rem;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.heading {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: .5rem;
+  line-height: 1.4;
+}
+
+.current {
+  font-size: .9rem;
+  color: var(--primary);
+  font-weight: 500;
+  margin-bottom: 1.75rem;
+  min-height: 1.4em;
+}
+
+/* ── Progress steps ────────────────────────────────────────────────────────── */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  text-align: left;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  opacity: .35;
+  transition: opacity .3s;
+  font-size: .88rem;
+  color: var(--text);
+}
+.step.done   { opacity: 1; }
+.step.active { opacity: 1; font-weight: 600; color: var(--primary); }
+
+.dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: var(--muted);
+  background: white;
+  transition: all .3s;
+}
+.done .dot {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #16a34a;
+}
+.active .dot {
+  background: #e0f2fe;
+  border-color: var(--primary);
+  color: var(--primary);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(3,105,161,.3); }
+  50%       { box-shadow: 0 0 0 6px rgba(3,105,161,0); }
+}

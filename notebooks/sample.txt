@@ -1,0 +1,8 @@
+LangChain is a framework for building applications powered by language models.
+It provides tools for chaining together different components like prompts, models, and retrievers.
+
+RAG (Retrieval-Augmented Generation) combines a retrieval system with a language model.
+Documents are first split into chunks, embedded, and stored in a vector store.
+At query time, relevant chunks are retrieved and passed to the model as context.
+
+This is a sample document used to demonstrate LangChain's TextLoader.
